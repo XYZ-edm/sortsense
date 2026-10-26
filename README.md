@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-actively%20developed-22d3ee?style=flat-square">
   <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square">
   <img src="https://img.shields.io/badge/runtime-on--device%20%2F%20edge-7c3aed?style=flat-square">
-  <img src="https://img.shields.io/badge/tests-16%2F16%20passing-16a34a?style=flat-square">
+  <img src="https://img.shields.io/badge/tests-18%2F18%20passing-16a34a?style=flat-square">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/ONNX%20Runtime-005CED?style=flat-square&logo=onnx&logoColor=white">
 </p>
@@ -56,10 +56,13 @@ Three tests, standard library only, no dependencies to install &mdash; see [Code
 | Contamination rate vs. naive top-1 decision | **&minus;68%** |
 | Average decision cost vs. naive top-1 | **&minus;44%** |
 | Cost paid for it: rejection rate | **+51%** (deliberate) |
-| Automated regression suite | **16 / 16 passing**, one command |
+| Automated regression suite | **18 / 18 passing**, one command, on both the Mac and the Jetson |
 | Unattended camera loop | 3000-frame soak, no sustained RSS growth |
+| End-to-end loop on Jetson Orin Nano (TensorRT FP32) | **25 frames/s** at 1280×720 |
+| Classifier latency on Jetson | 6.3 ms TensorRT FP32 · 15.3 ms PyTorch CUDA · 125 ms CPU |
+| **Accuracy on real webcam photos** (98 crops, not a curated set) | **≈ 51%** |
 
-All figures come from my own held-out evaluation, not a public benchmark. See [Known limits](#known-limits) before reading too much into them.
+All figures come from my own evaluation, not a public benchmark. The first rows are measured on a curated test set; the last row is measured on real photos taken with my own webcam, and the gap between the two is the main open problem. See [Known limits](#known-limits).
 
 ---
 
@@ -200,14 +203,15 @@ Stated plainly, because a metric without a caveat is marketing:
 
 - The decision thresholds are calibrated **and** evaluated on the same validation split. That is an optimistic upper bound, not evidence of generalisation. Re-validation against live field data is queued.
 - The cost asymmetry driving those thresholds is a declared assumption, not yet confirmed with a real waste-management operator.
-- Hardware-accelerated inference on the target board is not yet done &mdash; the board is not in my hands yet. Pipeline logic is validated end to end on a live webcam feed; the throughput work is not.
-- Known detection failure modes, inherited from the pre-trained detector's distribution: unstructured piles, objects filling the entire frame, and transparent glass.
+- **The classifier does not yet generalise to real photos**: about 97% macro-F1 on the curated test set, about 51% top-1 on real webcam crops. Two geometric explanations (aspect-ratio squashing, tight crops) were tested and ruled out; the cause is photographic (light, background, real objects). The next step is a fixed imaging cell (camera, plate and light that never move) and a benchmark on real objects split by object, not by photo.
+- TensorRT FP16 is faster but flipped 1 decision in 121 compared with the PyTorch model, so production runs FP32.
+- Known detection failure modes, inherited from the pre-trained detector's distribution: unstructured piles (confirmed on an external dataset) and objects filling the entire frame. Transparent glass, suspected at first, was not confirmed.
 
 ---
 
 ## Status
 
-Actively developed. Detection and classification pipeline validated on a held-out test set; decision-policy calibration validated against a declared, not yet field-verified, cost assumption; long-run stability tested via synthetic stress runs. Physical deployment work is in progress.
+Actively developed. The full pipeline runs on the Jetson with TensorRT and a real camera. A physical prototype (rotating and tilting plate over the bins, 3D-printed camera mount) is being built; the first measured session on real objects decides what happens to the model next.
 
 ---
 
