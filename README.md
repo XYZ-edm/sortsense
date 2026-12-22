@@ -164,7 +164,7 @@ The full dataset was audited for label noise and corrections were applied by han
 
 Every module has direct-assert tests, run with one command. No pytest dependency &mdash; a single script discovers and runs every `test_*.py` module and reports pass/fail counts, intentionally simple so it is obvious what is and is not covered.
 
-The **16 / 16** figure is that suite in the full private repository. What ships *here* is one of those tests, runnable standalone (see [Code you can actually read](#code-you-can-actually-read) below), so the style of the testing is inspectable rather than merely asserted.
+The **18 / 18** figure is that suite in the full private repository. What ships *here* is one of those tests, runnable standalone (see [Code you can actually read](#code-you-can-actually-read) below), so the style of the testing is inspectable rather than merely asserted.
 
 </details>
 
@@ -203,7 +203,7 @@ Stated plainly, because a metric without a caveat is marketing:
 
 - The decision thresholds are calibrated **and** evaluated on the same validation split. That is an optimistic upper bound, not evidence of generalisation. Re-validation against live field data is queued.
 - The cost asymmetry driving those thresholds is a declared assumption, not yet confirmed with a real waste-management operator.
-- **The classifier does not yet generalise to real photos**: about 97% macro-F1 on the curated test set, about 51% top-1 on real webcam crops. Two geometric explanations (aspect-ratio squashing, tight crops) were tested and ruled out; the cause is photographic (light, background, real objects). The next step is a fixed imaging cell (camera, plate and light that never move) and a benchmark on real objects split by object, not by photo.
+- **The classifier does not yet generalise to real photos**: about 97% macro-F1 on the curated test set, about 51% top-1 on real webcam crops. Two geometric explanations (aspect-ratio squashing, tight crops) were tested and ruled out; the cause is photographic (light, background, real objects). The prototype now keeps camera and plate in fixed positions; the next step is a benchmark on real objects split by object, not by photo.
 - TensorRT FP16 is faster but flipped 1 decision in 121 compared with the PyTorch model, so production runs FP32.
 - Known detection failure modes, inherited from the pre-trained detector's distribution: unstructured piles (confirmed on an external dataset) and objects filling the entire frame. Transparent glass, suspected at first, was not confirmed.
 
@@ -211,7 +211,7 @@ Stated plainly, because a metric without a caveat is marketing:
 
 ## Status
 
-Actively developed. The full pipeline runs on the Jetson with TensorRT and a real camera. A physical prototype (rotating and tilting plate over the bins, 3D-printed camera mount) is being built; the first measured session on real objects decides what happens to the model next.
+Actively developed. The full pipeline runs on the Jetson with TensorRT and a real camera. The physical prototype is built: a rotating and tilting plate, driven by the decisions of the Jetson, drops real objects into four bags. The camera reads printed markers to bring the plate back level.
 
 ---
 
